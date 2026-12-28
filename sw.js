@@ -10,7 +10,7 @@ const local = new Set([
 ])
 // Public map data and the Burmese audio pack. Never cache routes or GPS.
 const onDemand = new Set(['data/yangon.json','data/bus-stops.json','data/myanmar-towns.json',
-  'data/roads.json','data/roads-source.json','data/yangon-search.json',
+  'data/mm-junctions.json','data/roads.json','data/roads-source.json','data/yangon-search.json',
   'data/yangon-streets.json','data/yangon-transit.json','data/my-guide-v1.mp3'])
 const hashed = /^assets\/[\w.-]+-[\w-]{8,}\.(?:js|css|woff2)$/
 const valid = response => response.status === 200 && !response.redirected &&

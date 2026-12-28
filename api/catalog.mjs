@@ -1,6 +1,6 @@
 // Public, read-only indexes from fixed OSM and Overture data branches.
 const supplemental=/^(?:places|overture-\d{1,2})\.json$/
-const valid=/^(?:catalog|bus-stops|yangon(?:-search|-streets|-transit)?|myanmar-towns|roads(?:-source)?|mm-(?:roads|venues|other)-\d{1,2})\.json$/
+const valid=/^(?:catalog|bus-stops|yangon(?:-search|-streets|-transit)?|myanmar-towns|mm-junctions|roads(?:-source)?|mm-(?:roads|venues|other)-\d{1,2})\.json$/
 export default async function handler(req,res){
   res.setHeader('Access-Control-Allow-Origin','*')
   res.setHeader('X-Content-Type-Options','nosniff')

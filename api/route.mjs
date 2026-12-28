@@ -21,6 +21,32 @@ function valid(p){
 }
 const encode=p=>p.map(v=>v.toFixed(6)).join(',')
 const text=s=>typeof s==='string'?s.slice(0,160):''
+const incidentTypes=new Set(['accident','congestion','construction','disabled_vehicle','lane_restriction',
+  'mass_transit','miscellaneous','other_news','planned_event','road_closure','road_hazard','weather'])
+function timestamp(value){
+  if(typeof value!=='string'||value.length>40||
+    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)$/.test(value))return NaN
+  return Date.parse(value)
+}
+
+// Never forward upstream incident IDs, descriptions, URLs or other free text.
+// Keep only reports already in effect on this leg, including point incidents.
+function sanitizeIncidents(rows,count){
+  if(!Array.isArray(rows))return []
+  const now=Date.now(),reports=[]
+  for(const row of rows.slice(0,128)){
+    if(!incidentTypes.has(row?.type))continue
+    const {type,geometry_index_start:start,geometry_index_end:end}=row
+    if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<start||end>=count)continue
+    const began=timestamp(row.start_time)
+    const expires=row.end_time==null?null:timestamp(row.end_time)
+    if(!(began<=now)||(expires!==null&&!(expires>now)))continue
+    reports.push({type,geometry_index_start:start,geometry_index_end:end,
+      start_time:new Date(began).toISOString(),end_time:expires===null?null:new Date(expires).toISOString()})
+  }
+  return reports.sort((a,b)=>a.geometry_index_start-b.geometry_index_start).slice(0,32)
+}
+
 function sanitize(route){
   if(!Array.isArray(route?.geometry?.coordinates)||route.geometry.coordinates.length<2||
     !route.geometry.coordinates.every(valid)||route.legs?.length!==1||!Array.isArray(route.legs[0].steps))return null
@@ -36,7 +62,8 @@ function sanitize(route){
     weight:Number.isFinite(route.weight)&&route.weight>=0?route.weight:undefined,
     duration_typical:route.duration_typical??leg.duration_typical,
     geometry:{type:'LineString',coordinates:route.geometry.coordinates},
-    legs:[{steps,annotation:{congestion:leg.annotation?.congestion,duration:leg.annotation?.duration}}]}
+    legs:[{steps,incidents:sanitizeIncidents(leg.incidents,route.geometry.coordinates.length),
+      annotation:{congestion:leg.annotation?.congestion,duration:leg.annotation?.duration}}]}
 }
 
 export default function handler(req,res){return handle(req,res,reserve)}

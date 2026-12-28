@@ -25,7 +25,7 @@ CONVERTERS = (
 REQUIRED = {
     "bus-stops.json", "myanmar-towns.json", "yangon.json", "yangon-search.json",
     "yangon-streets.json", "yangon-transit.json", "roads-source.json", "roads.json",
-    "mm-venues-0.json", "mm-other-0.json", "mm-roads-0.json",
+    "mm-junctions.json", "mm-venues-0.json", "mm-other-0.json", "mm-roads-0.json",
 }
 SHARD = re.compile(r"mm-(?:venues|other|roads)-(?:0|[1-9][0-9]*)\.json")
 
@@ -123,7 +123,7 @@ def stage(data, target):
         payload = json.loads(contents)
         actual = files["roads-source.json"]["dataAsOf"] if name == "roads.json" else payload["dataAsOf"]
         when = stamp(info["dataAsOf"])
-        max_age = timedelta(hours=72 if SHARD.fullmatch(name) else 12)
+        max_age = timedelta(hours=72 if name.startswith("mm-") else 12)
         if stamp(actual) != when or not now - max_age < when <= now + timedelta(minutes=5):
             raise ValueError("Stale or inconsistent timestamp for " + name)
         if name in old and when < stamp(old[name]["dataAsOf"]):
@@ -155,6 +155,7 @@ def main(target):
         pbf = root / "myanmar-latest.osm.pbf"
         download_pbf(pbf)
         run(root, "country.py", str(pbf))
+        run(root, "junctions.py", str(pbf))
         run(root, "manifest.py")
         stage(root / "public" / "data", target)
 
