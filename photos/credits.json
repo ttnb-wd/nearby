@@ -1,0 +1,35 @@
+[
+  {
+    "name": "The Strand Hotel",
+    "ids": ["way/102682120"],
+    "file": "strand.jpg",
+    "title": "Yangon, Strand Hotel, Myanmar.jpg",
+    "caption": "The Strand Hotel, Yangon, 2008",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Yangon,_Strand_Hotel,_Myanmar.jpg"
+  },
+  {
+    "name": "YKKO",
+    "ids": ["node/13831057501", "node/4592165990", "node/13845165740", "node/13831035499"],
+    "file": "ykko.jpg",
+    "title": "Sigyet khauk swe.JPG",
+    "caption": "Si gyet khauk swe at YKKO in Yangon, 2009. Branch unspecified.",
+    "author": "Hintha",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Sigyet_khauk_swe.JPG"
+  },
+  {
+    "name": "Yangon Skybar",
+    "ids": ["node/4484769489"],
+    "file": "skybar.jpg",
+    "title": "Rooftop Bar - panoramio.jpg",
+    "caption": "Sakura Tower rooftop, Yangon, 2015",
+    "author": "mohigan",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Rooftop_Bar_-_panoramio.jpg"
+  }
+]

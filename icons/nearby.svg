@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 28 456 456">
+  <title>Nearby</title>
+  <defs>
+    <linearGradient id="paper" x2=".45" y2="1">
+      <stop stop-color="#f1f1ff"/>
+      <stop offset="1" stop-color="#d6dbff"/>
+    </linearGradient>
+    <linearGradient id="violet" x1=".27" y1="0" x2=".72" y2=".94">
+      <stop stop-color="#cd93ff"/>
+      <stop offset=".45" stop-color="#9256eb"/>
+      <stop offset="1" stop-color="#5927ce"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".36" cy=".05" r=".48">
+      <stop stop-color="#fff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-.4" y="-.3" width="1.8" height="1.8" color-interpolation-filters="sRGB">
+      <feDropShadow dy="15" stdDeviation="15" flood-color="#47327d" flood-opacity=".28"/>
+      <feDropShadow dy="5" stdDeviation="3" flood-color="#47327d" flood-opacity=".18"/>
+    </filter>
+    <path id="pin" d="M256 69a149 149 0 0 1 106 254l-89 97q-17 18-34 0l-89-97A149 149 0 0 1 256 69Z"/>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h512v512H0z"/>
+  <path d="M-30 428 545 212M60-25l174 560M373 272l103 250"
+    stroke="#fff" stroke-width="23" stroke-opacity=".55" fill="none"/>
+  <g filter="url(#lift)">
+    <use href="#pin" fill="url(#violet)" stroke="#fff" stroke-width="22"/>
+    <use href="#pin" fill="url(#shine)"/>
+  </g>
+  <circle cx="256" cy="225" r="62" fill="#5421be" opacity=".26"/>
+  <circle cx="256" cy="218" r="62" fill="#fff"/>
+</svg>
