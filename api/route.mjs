@@ -1,0 +1,71 @@
+// This function accepts exactly one driving trip from the Nearby site.
+// The upstream credential is available only in the production runtime.
+const appOrigins=new Set(['https://ttnb-wd.github.io','https://nearby-routing-ttndwd.vercel.app'])
+const clients=new Map()
+const maxBody=512
+function admit(req,time) {
+  // Small, per-instance burst limit. Retain no trip data.
+  for(const [key,record] of clients)if(record.until<=time)clients.delete(key)
+  const ip=String(req.headers['x-real-ip']||req.headers['x-forwarded-for']||'unknown').split(',')[0]
+  const record=clients.get(ip)||{count:0,until:time+60000}
+  if(record.count>=15||clients.size>3000)return false
+  record.count++
+  clients.set(ip,record)
+  return true
+}
+
+function valid(p){
+  return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=85.051129
+}
+const encode=p=>p.map(v=>v.toFixed(6)).join(',')
+const text=s=>typeof s==='string'?s.slice(0,160):''
+function sanitize(route){
+  if(!Array.isArray(route?.geometry?.coordinates)||route.geometry.coordinates.length<2||
+    !route.geometry.coordinates.every(valid)||route.legs?.length!==1||!Array.isArray(route.legs[0].steps))return null
+  const leg=route.legs[0]
+  const steps=leg.steps.map(step=>{
+    const turn=step.maneuver||{}
+    if(!valid(turn.location))throw Error()
+    return {distance:step.distance,name:text(step.name),ref:text(step.ref),rotary_name:text(step.rotary_name),
+      maneuver:{location:turn.location,modifier:text(turn.modifier),type:text(turn.type),
+        exit:turn.exit,bearing_after:turn.bearing_after}}
+  })
+  return {distance:route.distance,duration:route.duration,duration_typical:route.duration_typical??leg.duration_typical,
+    geometry:{type:'LineString',coordinates:route.geometry.coordinates},
+    legs:[{steps,annotation:{congestion:leg.annotation?.congestion,duration:leg.annotation?.duration}}]}
+}
+
+export default async function handler(req,res){
+  res.setHeader('Cache-Control','private, no-store, max-age=0')
+  res.setHeader('Vary','Origin')
+  res.setHeader('X-Content-Type-Options','nosniff')
+  const fail=status=>res.status(status).json({code:'Unavailable'})
+  const appOrigin=req.headers.origin
+  if(!appOrigins.has(appOrigin))return fail(403)
+  res.setHeader('Access-Control-Allow-Origin',appOrigin)
+  res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers','Content-Type')
+  res.setHeader('Access-Control-Max-Age','3600')
+  if(req.method==='OPTIONS')return res.status(204).end()
+  if(req.method!=='POST')return fail(405)
+  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return fail(415)
+  if(Number(req.headers['content-length'])>maxBody)return fail(413)
+  const token=process.env.MAPBOX_PUBLIC_TOKEN?.trim()
+  if(!token||!token.startsWith('pk.'))return fail(503)
+  try{
+    const body=req.body
+    if(!body||Object.keys(body).length!==2||!valid(body.from)||!valid(body.to)||encode(body.from)===encode(body.to))return fail(400)
+    if(!admit(req,Date.now()))return fail(429)
+    const url=new URL('https://api.mapbox.com/directions/v5/mapbox/driving-traffic/'+encode(body.from)+';'+encode(body.to))
+    url.search=new URLSearchParams({geometries:'geojson',overview:'full',steps:'true',annotations:'congestion,duration',access_token:token})
+    const response=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)})
+    if(!response.ok)return fail(response.status===429?429:502)
+    const data=await response.json()
+    const route=data.code==='Ok'&&sanitize(data.routes?.[0])
+    if(!route)return fail(422)
+    const result=JSON.stringify({code:'Ok',routes:[route]})
+    if(result.includes(token)||result.length>3700000)return fail(502)
+    res.setHeader('Content-Type','application/json; charset=utf-8')
+    return res.status(200).end(result)
+  }catch{return fail(502)}
+}
