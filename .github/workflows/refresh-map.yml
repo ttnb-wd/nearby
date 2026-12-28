@@ -1,0 +1,79 @@
+name: Refresh map data
+
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nearby-map-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - name: Prepare extract tools
+        run: |
+          node --version
+          python -m pip install --disable-pip-version-check --retries 5 --timeout 45 --only-binary=:all: osmium==4.4.0
+
+      - name: Check out the data branch separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/map-data"
+          # An empty successful lookup means first publication. Network failures
+          # must never be mistaken for a missing branch.
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if ref=$(git ls-remote --heads origin refs/heads/map-data); then
+              if [[ -z "$ref" ]]; then
+                git worktree add --orphan -b map-data "$target"
+                exit 0
+              fi
+              if git fetch --no-tags --depth=1 origin refs/heads/map-data; then
+                git worktree add --detach "$target" FETCH_HEAD
+                exit 0
+              fi
+            fi
+          done
+          exit 1
+
+      - name: Refresh all sources and validate the complete snapshot
+        run: python -u refresh/build.py "$RUNNER_TEMP/map-data"
+
+      - name: Publish only the data branch
+        working-directory: ${{ runner.temp }}/map-data
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -A -- .
+          if git diff --cached --quiet; then
+            echo 'No new map data.'
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Refresh map data $(date -u +%F)"
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+                push origin HEAD:refs/heads/map-data; then
+              exit 0
+            fi
+          done
+          exit 1

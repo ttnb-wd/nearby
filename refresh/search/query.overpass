@@ -1,0 +1,18 @@
+[out:json][timeout:60][bbox:16.744,96.055,16.965,96.255];
+(
+  nw["shop"]["shop"!~"^(vacant|no|closed|disused|empty|abandoned)$"];
+  nw["amenity"~"^(restaurant|bar|pub|cafe|fast_food|ice_cream|food_court|hospital|clinic|pharmacy|dentist|bank|atm|bureau_de_change|school|college|university|kindergarten|language_school|library|marketplace|place_of_worship|cinema|theatre|arts_centre|community_centre|events_venue|public_bath|nightclub|fuel|ferry_terminal|bus_station|taxi|post_office|townhall|car_rental|bicycle_rental)$"];
+  nw["tourism"~"^(hotel|motel|hostel|guest_house|resort|museum|gallery|zoo|attraction|viewpoint|theme_park|aquarium|artwork|information)$"];
+  nw["shop"~"^(supermarket|convenience|mall|department_store|general|bakery|books|electronics|mobile_phone|computer|clothes|shoes|sports|bicycle|gift|jewelry|florist|furniture|hardware|beauty|hairdresser|cosmetics|optician|coffee|tea|variety_store|car_repair|motorcycle|laundry|stationery|travel_agency|outdoor|pet|confectionery|toys|greengrocer|pastry)$"];
+  nw["leisure"~"^(park|garden|playground|water_park|stadium|sports_centre|fitness_centre|golf_course|swimming_pool)$"];
+  nw["railway"~"^(station|halt|tram_stop)$"];
+  nw["aeroway"~"^(aerodrome|terminal)$"];
+  nw["historic"~"^(monument|memorial|museum|archaeological_site|building)$"];
+  nw["building"~"^(pagoda|temple|mosque|church|synagogue|cathedral|shrine|stupa|monastery|chapel)$"];
+  nw["healthcare"~"^(hospital|clinic|pharmacy|dentist)$"];
+  nw["place"~"^(city|town|suburb|neighbourhood|quarter)$"];
+  nw["natural"="water"]["water"="lake"];
+)->.pois;
+nw.pois[~"^name(:(my|en))?$"~"."][!"military"]["access"!~"^(private|no|permit|restricted|military|residents|agricultural|forestry)$"];
+out center qt;
+

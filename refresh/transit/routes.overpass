@@ -1,0 +1,2 @@
+[out:json][timeout:40];relation["type"="route"]["route"="bus"](16.744,96.055,16.965,96.255)->.r;.r out body;node(r.r);out body;
+

@@ -1,0 +1,2 @@
+[out:csv(::id,::timestamp,::version)][timeout:20];relation["type"="route"]["route"="bus"](16.744,96.055,16.965,96.255);out meta;
+

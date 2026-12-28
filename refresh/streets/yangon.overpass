@@ -1,0 +1,2 @@
+[out:json][timeout:60][bbox:16.744,96.075,16.875,96.242];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link|residential|living_street|unclassified|service|pedestrian|footway|path|steps|cycleway|track|road|bridleway|corridor)$"];node["barrier"];node["motor_vehicle"];node["access"~"^(private|no)$"];relation["type"="restriction"];);out body geom qt;
+

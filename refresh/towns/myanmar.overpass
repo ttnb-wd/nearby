@@ -1,0 +1,2 @@
+[out:json][timeout:60];area["ISO3166-1"="MM"]["admin_level"="2"]->.mm;node["place"~"^(city|town)$"]["name"](area.mm);out body qt;
+
