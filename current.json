@@ -1,0 +1,51 @@
+{
+  "engine": "Nearby local road estimate",
+  "traffic": false,
+  "checkedAt": "2026-12-28T15:29:07.219Z",
+  "mapDate": "2026-12-28T14:55:21Z",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "trips": [
+    {
+      "name": "Parami",
+      "from": [
+        16.853343,
+        96.140934
+      ],
+      "to": [
+        16.859454,
+        96.176101
+      ],
+      "metres": 4215,
+      "minutes": 11,
+      "url": "https://www.google.com/maps/dir/?api=1&origin=16.853343%2C96.140934&destination=16.859454%2C96.176101&travelmode=driving"
+    },
+    {
+      "name": "Waizayandar",
+      "from": [
+        16.828455,
+        96.179925
+      ],
+      "to": [
+        16.854522,
+        96.166068
+      ],
+      "metres": 3271,
+      "minutes": 8,
+      "url": "https://www.google.com/maps/dir/?api=1&origin=16.828455%2C96.179925&destination=16.854522%2C96.166068&travelmode=driving"
+    },
+    {
+      "name": "Insein",
+      "from": [
+        16.827289,
+        96.13056
+      ],
+      "to": [
+        16.861862,
+        96.121998
+      ],
+      "metres": 3969,
+      "minutes": 10,
+      "url": "https://www.google.com/maps/dir/?api=1&origin=16.827289%2C96.13056&destination=16.861862%2C96.121998&travelmode=driving"
+    }
+  ]
+}
