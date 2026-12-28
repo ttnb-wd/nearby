@@ -47,6 +47,31 @@ function sanitizeIncidents(rows,count){
   return reports.sort((a,b)=>a.geometry_index_start-b.geometry_index_start).slice(0,32)
 }
 
+// Only retain the flags and coordinates needed by the in-memory route.
+// Intersections can be repeated at the boundary between adjacent steps.
+function sanitizeJunctions(steps){
+  const seen=new Set(),points=[]
+  let inspected=0
+  scan:for(const step of steps){
+    if(!Array.isArray(step?.intersections))continue
+    for(const hit of step.intersections){
+      if(++inspected>50000)break scan
+      if(!valid(hit?.location))continue
+      const [lon,lat]=hit.location
+      const add=type=>{
+        const id=lon+','+lat+','+type
+        if(seen.has(id)||points.length>=1024)return
+        seen.add(id)
+        points.push([lon,lat,type])
+      }
+      if(hit.traffic_signal===true)add('signal')
+      if(hit.railway_crossing===true)add('crossing')
+      if(points.length>=1024)break scan
+    }
+  }
+  return points.length?points:undefined
+}
+
 function sanitize(route){
   if(!Array.isArray(route?.geometry?.coordinates)||route.geometry.coordinates.length<2||
     !route.geometry.coordinates.every(valid)||route.legs?.length!==1||!Array.isArray(route.legs[0].steps))return null
@@ -63,7 +88,7 @@ function sanitize(route){
     weight:Number.isFinite(route.weight)&&route.weight>=0?route.weight:undefined,
     duration_typical:route.duration_typical??leg.duration_typical,
     geometry:{type:'LineString',coordinates:route.geometry.coordinates},
-    legs:[{steps,incidents:sanitizeIncidents(leg.incidents,route.geometry.coordinates.length),
+    legs:[{steps,junctions:sanitizeJunctions(leg.steps),incidents:sanitizeIncidents(leg.incidents,route.geometry.coordinates.length),
       annotation:{congestion:leg.annotation?.congestion,duration:leg.annotation?.duration}}]}
 }
 
@@ -117,6 +142,11 @@ export async function handle(req,res,take){
     if(!routes.length&&closed)return res.status(200).json({code:'RoadClosed',routes:[]})
     if(!routes.length)return fail(422)
     let result=JSON.stringify({code:'Ok',routes})
+    // Optional junctions must never displace route geometry or an alternative.
+    if(Buffer.byteLength(result)>3700000&&routes.some(r=>r.legs[0].junctions)){
+      for(const r of routes)delete r.legs[0].junctions
+      result=JSON.stringify({code:'Ok',routes})
+    }
     while(Buffer.byteLength(result)>3700000&&routes.length>1){
       routes.pop()
       result=JSON.stringify({code:'Ok',routes})
