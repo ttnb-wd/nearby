@@ -32,7 +32,9 @@ function sanitize(route){
       maneuver:{location:turn.location,modifier:text(turn.modifier),type:text(turn.type),
         exit:turn.exit,bearing_after:turn.bearing_after}}
   })
-  return {distance:route.distance,duration:route.duration,duration_typical:route.duration_typical??leg.duration_typical,
+  return {distance:route.distance,duration:route.duration,
+    weight:Number.isFinite(route.weight)&&route.weight>=0?route.weight:undefined,
+    duration_typical:route.duration_typical??leg.duration_typical,
     geometry:{type:'LineString',coordinates:route.geometry.coordinates},
     legs:[{steps,annotation:{congestion:leg.annotation?.congestion,duration:leg.annotation?.duration}}]}
 }
@@ -58,22 +60,33 @@ export async function handle(req,res,take){
   if(!token||!token.startsWith('pk.'))return fail(503)
   try{
     const body=req.body
-    if(!body||Object.keys(body).length!==2||!valid(body.from)||!valid(body.to)||encode(body.from)===encode(body.to))return fail(400)
+    const directional=body&&Object.hasOwn(body,'heading')
+    if(directional&&(!Number.isInteger(body.heading)||body.heading<0||body.heading>=360))return fail(400)
+    if(!body||Object.keys(body).length!==(directional?3:2)||!valid(body.from)||!valid(body.to)||encode(body.from)===encode(body.to))return fail(400)
     if(!admit(req,Date.now()))return fail(429)
     if(!await take())return fail(429)
     const url=new URL('https://api.mapbox.com/directions/v5/mapbox/driving-traffic/'+encode(body.from)+';'+encode(body.to))
-    url.search=new URLSearchParams({geometries:'geojson',overview:'full',steps:'true',alternatives:'true',annotations:'congestion,duration',access_token:token})
+    url.search=new URLSearchParams({geometries:'geojson',overview:'full',steps:'true',alternatives:'true',annotations:'congestion,duration,closure',access_token:token})
+    // Only a moving GPS fix supplies a bearing. Avoid snapping to the
+    // opposite carriageway when requesting a fresh route.
+    if(directional){
+      url.searchParams.set('bearings',body.heading+',60;')
+      url.searchParams.set('radiuses','45;unlimited')
+    }
     const response=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)})
     if(!response.ok)return fail(response.status===429?429:502)
     const data=await response.json()
     if(data.code!=='Ok'||!Array.isArray(data.routes))return fail(422)
     const routes=[]
+    let closed=false
     for(const candidate of data.routes.slice(0,3)){
       try{
+        if(candidate?.legs?.some(leg=>leg.closures?.length)){closed=true;continue}
         const route=sanitize(candidate)
         if(route&&route.duration>0&&route.distance>0)routes.push(route)
       }catch{/* A malformed alternative must not discard a valid route. */}
     }
+    if(!routes.length&&closed)return res.status(200).json({code:'RoadClosed',routes:[]})
     if(!routes.length)return fail(422)
     let result=JSON.stringify({code:'Ok',routes})
     while(Buffer.byteLength(result)>3700000&&routes.length>1){
