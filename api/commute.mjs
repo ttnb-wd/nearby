@@ -14,7 +14,7 @@ async function read(io,key) {
   if(!result)return null
   if(result.statusCode!==200||!result.blob?.etag||result.blob.size>8000)throw Error('Unreadable report')
   const {salt,rows}=await new Response(result.stream).json()
-  if(!Array.isArray(rows)||rows.length>15||typeof salt!=='string'||!/^[0-9a-f]{48}$/.test(salt))throw Error('Invalid report')
+  if(!Array.isArray(rows)||rows.length>12||typeof salt!=='string'||!/^[0-9a-f]{48}$/.test(salt))throw Error('Invalid report')
   return {salt,rows,etag:result.blob.etag}
 }
 
@@ -56,7 +56,7 @@ export async function handle(req,res,io,clock,enabled=false){
       // Rotate the deduplication salt for every peak. Never persist the IP,
       // device identifiers, GPS, user routes, or any routing-service output.
       const tag=createHmac('sha256',salt).update(ip).digest('hex').slice(0,24)
-      if(rows.some(r=>r.tag===tag)||rows.filter(r=>r.road===road).length>=5||peak!==peakAt(clock()))
+      if(rows.some(r=>r.tag===tag)||rows.filter(r=>r.road===road).length>=4||peak!==peakAt(clock()))
         return res.status(204).end()
       rows.push({road,seconds,tag,at:Math.floor(now/10000)*10000})
       try{
