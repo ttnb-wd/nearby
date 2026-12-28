@@ -1,0 +1,114 @@
+name: Refresh Overture places
+
+on:
+  schedule:
+    - cron: '17 4 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nearby-places-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - name: Prepare extract tools
+        run: |
+          python -m pip install --disable-pip-version-check --retries 5 --timeout 45 --only-binary=:all: pyarrow==21.0.0 requests==2.32.5
+
+      - name: Check out the data branch separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/places-data"
+          # An empty successful lookup means first publication. Network failures
+          # must never be mistaken for a missing branch.
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if ref=$(git ls-remote --heads origin refs/heads/places-data); then
+              if [[ -z "$ref" ]]; then
+                git worktree add --orphan -b places-data "$target"
+                exit 0
+              fi
+              if git fetch --no-tags --depth=1 origin refs/heads/places-data; then
+                git worktree add --detach "$target" FETCH_HEAD
+                exit 0
+              fi
+            fi
+          done
+          exit 1
+
+      - name: Verify release, export and validate the new snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u - <<'PY'
+          from pathlib import Path
+          import json, os, shutil
+          from refresh.overture import latest, build, myanmar_rows
+          root = Path(os.environ['RUNNER_TEMP'])
+          target = root / 'places-data'
+          manifest = target / 'places.json'
+          previous = json.loads(manifest.read_bytes()) if manifest.exists() else {}
+          release = latest()
+          print('Latest Places release', release)
+          if previous.get('release') == release:
+              print('Places already current')
+          else:
+              if previous and release[:10] < previous['dataAsOf'][:10]:
+                  raise ValueError('Older release than published data')
+              work = root / 'parquet'
+              work.mkdir()
+              build(myanmar_rows(release, work), release, target)
+              current = json.loads(manifest.read_bytes())
+              total = 0
+              for name, item in current['files'].items():
+                  data = (target / name).read_bytes()
+                  if len(data) != item['bytes'] or len(json.loads(data)['places']) != item['count']:
+                      raise ValueError('Invalid shard')
+                  total += item['count']
+              if total < 0.80 * sum(item['count'] for item in previous.get('files', {}).values()):
+                  raise ValueError('Unexpected drop in place count')
+              for old in target.glob('overture-*.json'):
+                  if old.name not in current['files']:
+                      old.unlink()
+          shutil.copyfile('PLACE-NOTICES.txt', target / 'PLACE-NOTICES.txt')
+          PY
+
+      - name: Publish only the data branch
+        working-directory: ${{ runner.temp }}/places-data
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -A -- .
+          if git diff --cached --quiet; then
+            echo 'No new Overture places.'
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Refresh Overture places $(date -u +%F)"
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+                push origin HEAD:refs/heads/places-data; then
+              exit 0
+            fi
+          done
+          exit 1
+
+

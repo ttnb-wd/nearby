@@ -1,3 +1,5 @@
+import {dailyBudget} from '../lib/budget.mjs'
+const reserve=dailyBudget('route')
 // This function accepts exactly one driving trip from the Nearby site.
 // The upstream credential is available only in the production runtime.
 const appOrigins=new Set(['https://ttnb-wd.github.io','https://nearby-routing-ttndwd.vercel.app'])
@@ -35,7 +37,9 @@ function sanitize(route){
     legs:[{steps,annotation:{congestion:leg.annotation?.congestion,duration:leg.annotation?.duration}}]}
 }
 
-export default async function handler(req,res){
+export default function handler(req,res){return handle(req,res,reserve)}
+
+export async function handle(req,res,take){
   res.setHeader('Cache-Control','private, no-store, max-age=0')
   res.setHeader('Vary','Origin')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -56,15 +60,27 @@ export default async function handler(req,res){
     const body=req.body
     if(!body||Object.keys(body).length!==2||!valid(body.from)||!valid(body.to)||encode(body.from)===encode(body.to))return fail(400)
     if(!admit(req,Date.now()))return fail(429)
+    if(!await take())return fail(429)
     const url=new URL('https://api.mapbox.com/directions/v5/mapbox/driving-traffic/'+encode(body.from)+';'+encode(body.to))
-    url.search=new URLSearchParams({geometries:'geojson',overview:'full',steps:'true',annotations:'congestion,duration',access_token:token})
+    url.search=new URLSearchParams({geometries:'geojson',overview:'full',steps:'true',alternatives:'true',annotations:'congestion,duration',access_token:token})
     const response=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)})
     if(!response.ok)return fail(response.status===429?429:502)
     const data=await response.json()
-    const route=data.code==='Ok'&&sanitize(data.routes?.[0])
-    if(!route)return fail(422)
-    const result=JSON.stringify({code:'Ok',routes:[route]})
-    if(result.includes(token)||result.length>3700000)return fail(502)
+    if(data.code!=='Ok'||!Array.isArray(data.routes))return fail(422)
+    const routes=[]
+    for(const candidate of data.routes.slice(0,3)){
+      try{
+        const route=sanitize(candidate)
+        if(route&&route.duration>0&&route.distance>0)routes.push(route)
+      }catch{/* A malformed alternative must not discard a valid route. */}
+    }
+    if(!routes.length)return fail(422)
+    let result=JSON.stringify({code:'Ok',routes})
+    while(Buffer.byteLength(result)>3700000&&routes.length>1){
+      routes.pop()
+      result=JSON.stringify({code:'Ok',routes})
+    }
+    if(result.includes(token)||Buffer.byteLength(result)>3700000)return fail(502)
     res.setHeader('Content-Type','application/json; charset=utf-8')
     return res.status(200).end(result)
   }catch{return fail(502)}

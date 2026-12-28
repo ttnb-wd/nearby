@@ -1522,3 +1522,13 @@ voice adaptation, and mobile ONNX export with selective decoder quantization.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+Supplemental listings from Overture Maps Places
+
+Nearby filters and reformats Myanmar records from the Overture Maps
+Foundation and contributors, including Foursquare, as a separate data set.
+See PLACE-NOTICES.txt for changes, attribution and licenses, including
+CDLA Permissive 2.0, Apache 2.0 and the Foursquare OS Places notice.
+https://docs.overturemaps.org/attribution/#places
+https://github.com/ttnb-wd/nearby/tree/places-data
+

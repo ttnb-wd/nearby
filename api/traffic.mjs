@@ -1,3 +1,5 @@
+import {dailyBudget} from '../lib/budget.mjs'
+const reserve=dailyBudget('traffic')
 import {gunzipSync} from 'node:zlib'
 
 const origins=new Set(['https://ttnb-wd.github.io','https://nearby-routing-ttndwd.vercel.app'])
@@ -63,7 +65,9 @@ function validEnvelope(bytes) {
   return true
 }
 
-export default async function handler(req,res) {
+export default function handler(req,res){return handle(req,res,reserve)}
+
+export async function handle(req,res,take) {
   res.setHeader('Cache-Control','private, no-store, max-age=0')
   res.setHeader('Vary','Origin')
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -85,6 +89,7 @@ export default async function handler(req,res) {
   const token=process.env.MAPBOX_PUBLIC_TOKEN?.trim()
   if (!token?.startsWith('pk.') || token.length<=3) return done(503)
   if (!admit(req.headers,Date.now())) return done(429)
+  if(!await take())return done(429)
   try {
     const url=new URL('https://api.mapbox.com/v4/mapbox.mapbox-traffic-v1/13/'+body.x+'/'+body.y+'.vector.pbf')
     url.searchParams.set('access_token',token)
