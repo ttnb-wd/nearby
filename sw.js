@@ -8,8 +8,9 @@ const local = new Set([
   'data/yangon.json', 'data/bus-stops.json', 'data/myanmar-towns.json', 'sule.png', 'photos/credits.json',
   'photos/strand.jpg', 'photos/ykko.jpg', 'photos/skybar.jpg',
 ])
-// Public street graph only. Route requests and location data never enter here.
-const onDemand = new Set(['data/roads.json', 'data/roads-source.json', 'data/yangon-search.json'])
+// Public map data and the Burmese audio pack. Never cache routes or GPS.
+const onDemand = new Set(['data/roads.json','data/roads-source.json','data/yangon-search.json',
+  'data/yangon-streets.json','data/yangon-transit.json','data/my-guide-v1.mp3'])
 const hashed = /^assets\/[\w.-]+-[\w-]{8,}\.(?:js|css|woff2)$/
 const valid = response => response.status === 200 && !response.redirected &&
   !/\bno-store\b/i.test(response.headers.get('cache-control') || '')
@@ -25,6 +26,7 @@ function validAsset(path, response) {
   if (path.endsWith('.js')) return /(?:java|ecma)script/i.test(type)
   if (path.endsWith('.css')) return type.includes('text/css')
   if (path.endsWith('.json')) return type.includes('application/json')
+  if (path.endsWith('.mp3')) return type.includes('audio/')
   return true
 }
 
@@ -34,7 +36,7 @@ async function asset(path) {
   const url = scope + path
   const cache = await caches.open(cacheName)
   const previous = await cache.match(url)
-  const immutable = hashed.test(path)
+  const immutable = hashed.test(path)||path==='data/my-guide-v1.mp3'
   if (immutable && previous) return previous
   try {
     const response = await fetch(url, immutable ? {} : revalidate(previous))
