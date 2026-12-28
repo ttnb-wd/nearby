@@ -60,9 +60,17 @@ def pull(root):
 
 def download_pbf(path):
     request = Request(PBF, headers={"User-Agent": "Nearby-OSM-Refresh/1.0 (https://github.com/ttnb-wd/nearby)"})
-    for delay in (0, 20, 60):
+    for delay in (0, 10, 25):
         time.sleep(delay)
         try:
+            if delay != 10:
+                # Prefer the runner's IPv4 network and system trust store.
+                subprocess.run(["curl","-4","--silent","--show-error","--fail","--location",
+                                "--proto","=https","--proto-redir","=https","--connect-timeout","25",
+                                "--max-time","500","--output",str(path),PBF],check=True)
+                if path.stat().st_size < 100_000_000:
+                    raise OSError("Invalid Myanmar extract")
+                return
             with urlopen(request, timeout=120) as response, path.open("wb") as output:
                 expected = int(response.headers.get("Content-Length", 0))
                 if response.status != 200:
@@ -72,8 +80,8 @@ def download_pbf(path):
                 if size < 100_000_000 or (expected and size != expected):
                     raise OSError("Truncated PBF")
             return
-        except (OSError, ValueError, HTTPException) as error:
-            print("PBF download failed:", type(error).__name__)
+        except (OSError, ValueError, HTTPException, subprocess.CalledProcessError) as error:
+            print("PBF download failed:", type(error).__name__, str(error)[:200],flush=True)
     raise RuntimeError("Could not download a complete Myanmar extract")
 
 
