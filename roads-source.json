@@ -1,0 +1,42 @@
+{
+  "source": "OpenStreetMap via a scheduled Overpass API export",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "retrievedAt": "2026-12-28T09:10:44Z",
+  "dataAsOf": "2026-12-28T09:09:06Z",
+  "attribution": "© OpenStreetMap contributors",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "license": "ODbL 1.0",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "area": "Inner Yangon, Myanmar",
+  "bounds": {
+    "south": 16.744,
+    "west": 96.075,
+    "north": 16.875,
+    "east": 96.242
+  },
+  "query": "[out:json][timeout:60][bbox:16.744,96.075,16.875,96.242];(way[\"highway\"~\"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link|residential|living_street|unclassified|service|pedestrian|footway|path|steps|cycleway|track|road|bridleway|corridor)$\"];node[\"barrier\"];node[\"motor_vehicle\"];node[\"access\"~\"^(private|no)$\"];relation[\"type\"=\"restriction\"];);out body geom qt;",
+  "file": "roads.json",
+  "format": {
+    "ways": "[name, OSM highway class, flags, [latE6, lonE6, ...]] in mapped order. Coordinates in millionths of a degree.",
+    "flags": {
+      "1": "car forward",
+      "2": "car reverse",
+      "4": "foot forward",
+      "8": "foot reverse"
+    },
+    "restrictions": "Car turns only. Each list contains the approach, one or more via points, exit and either \"no\" or \"only\". Coordinates use alternating latE6 and lonE6."
+  },
+  "processing": "Filtered mapped road and path segments for car and foot access and direction. Split ways at mapped barriers where access changes. Kept turn restrictions with unambiguous connected segments.",
+  "limitations": [
+    "Snapshot limited to the bounding box. Edge routes may be incomplete.",
+    "Mode access is estimated from mapped tags. Missing signs, time-based rules, road conditions, live closures and traffic are not covered.",
+    "Some turn restrictions are outside the extract, disconnected, ambiguous or on excluded roads. Verify actual road signs, crossings and access."
+  ],
+  "counts": {
+    "ways": 23661,
+    "segments": 92872,
+    "turnRules": 1723,
+    "includedOsmRestrictions": 1725,
+    "sourceOsmRestrictions": 1933
+  }
+}
