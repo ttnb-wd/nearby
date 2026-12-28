@@ -4,6 +4,9 @@ on:
     # 08:30 and 16:34 Asia/Yangon on Monday through Friday
     - cron: '0 2 * * 1-5'
     - cron: '4 10 * * 1-5'
+    # Refresh only the OSM reference before Monday's first comparison.
+    # The previous Friday's road snapshot expires over the weekend.
+    - cron: '15 1 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -44,7 +47,7 @@ jobs:
             [ "$?" -eq 2 ] || exit 1
             git worktree add --orphan -b commute-data "$report"
           fi
-          for file in current ${{ github.event_name == 'schedule' && (github.event.schedule == '0 2 * * 1-5' && 'morning' || 'evening') || 'manual' }}; do
+          for file in current ${{ github.event_name == 'schedule' && (github.event.schedule == '0 2 * * 1-5' && 'morning' || github.event.schedule == '4 10 * * 1-5' && 'evening' || 'preflight') || 'manual' }}; do
             cp "$RUNNER_TEMP/commute.json" "$report/$file.json"
             git -C "$report" add --sparse -- "$file.json"
           done
@@ -54,4 +57,3 @@ jobs:
               commit -m "Validate public commute routes $(date -u +%FT%RZ)"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
               push origin HEAD:refs/heads/commute-data
-
