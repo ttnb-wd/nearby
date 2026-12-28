@@ -2,11 +2,8 @@ import {localRoute} from './engine/localRoute.js'
 import {distance} from './engine/places.js'
 
 // Fixed public OSM test points only. The local fallback is the sole engine here.
-export const cases=[
-  {name:'Parami',road:/parami|ပါရမီ/iu,from:[16.853343,96.140934],to:[16.859454,96.176101]},
-  {name:'Waizayandar',road:/waizayandar|ဝေဇယန္တာ/iu,from:[16.828455,96.179925],to:[16.854522,96.166068]},
-  {name:'Insein',road:/insein|အင်းစိန်/iu,from:[16.827289,96.13056],to:[16.861862,96.121998]}
-]
+import {cases,googleDrive} from './pins.mjs'
+export {cases}
 const pin=([lat,lon])=>({lat,lon})
 const pos=([lon,lat])=>({lat,lon})
 
@@ -22,9 +19,7 @@ export function check(roads,source,now=Date.now()){
         distance(pin(from),pos(path[0]))>25||distance(pin(to),pos(path.at(-1)))>25||
         !moving.every(step=>road.test(step.label)))
       throw Error(name+' route needs review before comparison')
-    const url='https://www.google.com/maps/dir/?'+new URLSearchParams({
-      api:'1',origin:from.join(','),destination:to.join(','),travelmode:'driving'
-    })
+    const url=googleDrive({from,to})
     return {name,from,to,metres:Math.round(route.distance),minutes:Math.max(1,Math.round(route.duration/60)),url}
   })
   return {engine:'Nearby local road estimate',traffic:false,checkedAt:new Date(now).toISOString(),

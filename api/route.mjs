@@ -55,6 +55,7 @@ function sanitize(route){
     const turn=step.maneuver||{}
     if(!valid(turn.location))throw Error()
     return {distance:step.distance,name:text(step.name),ref:text(step.ref),rotary_name:text(step.rotary_name),
+      duration:Number.isFinite(step.duration)&&step.duration>=0?step.duration:undefined,
       maneuver:{location:turn.location,modifier:text(turn.modifier),type:text(turn.type),
         exit:turn.exit,bearing_after:turn.bearing_after}}
   })
