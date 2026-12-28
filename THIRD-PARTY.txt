@@ -1541,3 +1541,11 @@ https://data.gov.hk/en/terms-and-conditions
 Sensor metadata is filtered for directional matching and lane readings
 are combined for display at the detector. Nearby performs the matching.
 
+
+Nearby Guide world cities
+Source GeoNames cities500, countryInfo and admin1CodesASCII
+https://www.geonames.org/
+Creative Commons Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
+Filtered and normalized by Nearby with alternate settlement names.
+The city search response includes the extract date and source.
+

@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/mcp.mjs": {
+      "includeFiles": "{lib/cities.gz,data/*.json}"
+    }
+  }
+}
