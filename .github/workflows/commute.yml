@@ -1,0 +1,57 @@
+name: Yangon commute checks
+on:
+  schedule:
+    # 08:30 and 16:34 Asia/Yangon on Monday through Friday
+    - cron: '0 2 * * 1-5'
+    - cron: '4 10 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: nearby-commute
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            commute
+      - name: Get roads from one dated map snapshot
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/map-data
+          for name in roads roads-source; do
+            git show "FETCH_HEAD:$name.json" > "$RUNNER_TEMP/$name.json"
+          done
+      - name: Test the three public trips in the Nearby offline router
+        run: node commute/run.mjs "$RUNNER_TEMP" "$RUNNER_TEMP/commute.json"
+      - name: Report the current road estimates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/commute-report"
+          if git ls-remote --exit-code --heads origin refs/heads/commute-data >/dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/commute-data
+            git worktree add --detach "$report" FETCH_HEAD
+          else
+            [ "$?" -eq 2 ] || exit 1
+            git worktree add --orphan -b commute-data "$report"
+          fi
+          for file in current ${{ github.event_name == 'schedule' && (github.event.schedule == '0 2 * * 1-5' && 'morning' || 'evening') || 'manual' }}; do
+            cp "$RUNNER_TEMP/commute.json" "$report/$file.json"
+            git -C "$report" add --sparse -- "$file.json"
+          done
+          cd "$report"
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Validate public commute routes $(date -u +%FT%RZ)"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+              push origin HEAD:refs/heads/commute-data
+
