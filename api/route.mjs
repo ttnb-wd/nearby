@@ -81,6 +81,7 @@ function sanitize(route){
     if(!valid(turn.location))throw Error()
     return {distance:step.distance,name:text(step.name),ref:text(step.ref),rotary_name:text(step.rotary_name),
       duration:Number.isFinite(step.duration)&&step.duration>=0?step.duration:undefined,
+      duration_typical:Number.isFinite(step.duration_typical)&&step.duration_typical>=0?step.duration_typical:undefined,
       maneuver:{location:turn.location,modifier:text(turn.modifier),type:text(turn.type),
         exit:turn.exit,bearing_after:turn.bearing_after}}
   })
