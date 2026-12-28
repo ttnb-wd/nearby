@@ -1,6 +1,8 @@
 Nearby · Third-party licenses
 
-Map © OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. The OpenStreetMap extract in data/yangon.json is available under ODbL 1.0 at https://opendatacommons.org/licenses/odbl/1-0/. See photos/credits.json for photo sources and licenses.
+Map © OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. The OpenStreetMap extracts in data/yangon.json, data/bus-stops.json, data/yangon-search.json, data/myanmar-towns.json and data/roads.json are available under ODbL 1.0 at https://opendatacommons.org/licenses/odbl/1-0/. See data/roads-source.json for road provenance and photos/credits.json for photo sources and licenses.
+
+Worldwide place search uses Photon by komoot (https://github.com/komoot/photon) with data © OpenStreetMap contributors. Directions use OSRM via https://routing.openstreetmap.de/about.html. See https://www.openstreetmap.org/copyright for map attribution.
 
 @fontsource-variable/plus-jakarta-sans 6.0.1 | OFL-1.1
 

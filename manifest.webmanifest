@@ -1,7 +1,7 @@
 {
   "name": "Nearby",
   "short_name": "Nearby",
-  "description": "Explore places and bus stops with walking and driving directions.",
+  "description": "Find places worldwide, explore Yangon bus stops and follow driving or walking routes.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

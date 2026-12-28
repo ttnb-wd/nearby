@@ -5,11 +5,11 @@ const cacheName = prefix + '2'
 const local = new Set([
   'manifest.webmanifest', 'icons/nearby.svg', 'icons/nearby-192.png',
   'icons/nearby-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
-  'data/yangon.json', 'data/bus-stops.json', 'sule.png', 'photos/credits.json',
+  'data/yangon.json', 'data/bus-stops.json', 'data/myanmar-towns.json', 'sule.png', 'photos/credits.json',
   'photos/strand.jpg', 'photos/ykko.jpg', 'photos/skybar.jpg',
 ])
 // Public street graph only. Route requests and location data never enter here.
-const onDemand = new Set(['data/roads.json', 'data/roads-source.json'])
+const onDemand = new Set(['data/roads.json', 'data/roads-source.json', 'data/yangon-search.json'])
 const hashed = /^assets\/[\w.-]+-[\w-]{8,}\.(?:js|css|woff2)$/
 const valid = response => response.status === 200 && !response.redirected &&
   !/\bno-store\b/i.test(response.headers.get('cache-control') || '')
