@@ -1,7 +1,7 @@
 {
   "name": "Nearby",
   "short_name": "Nearby",
-  "description": "Find hotels, restaurants and bars on the map.",
+  "description": "Explore places and bus stops with walking and driving directions.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
