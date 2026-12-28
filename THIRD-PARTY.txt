@@ -4,7 +4,9 @@ Map and geographic data
 
 Map © OpenFreeMap (https://openfreemap.org/), OpenMapTiles (https://openmaptiles.org/) and OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
 
-The adapted OpenStreetMap databases listed below are available under the Open Database License (ODbL) 1.0 at https://opendatacommons.org/licenses/odbl/1-0/. The 28 December 2026 snapshots were extracted via the Overpass API.
+The adapted OpenStreetMap databases listed below are available under the Open Database License (ODbL) 1.0 at https://opendatacommons.org/licenses/odbl/1-0/. The dates in the catalog are source dates, not verification of individual businesses. Data is extracted via Overpass and Geofabrik (https://download.geofabrik.de/asia/myanmar.html). Current extracts are available at https://github.com/ttnb-wd/nearby/tree/map-data.
+
+  data/mm-venues-*.json, data/mm-roads-*.json and data/mm-other-*.json cover additional Myanmar locations and road segments.
 
   data/yangon.json              Downtown Yangon venues
   data/yangon-search.json       Additional named sites in Greater Yangon
@@ -17,6 +19,10 @@ The adapted OpenStreetMap databases listed below are available under the Open Da
 See data/roads-source.json for graph provenance, processing and limitations. Street direction arrows use the OpenMapTiles transportation layer (https://openmaptiles.org/docs/schema/#transportation). The bus data is a community map extract. It does not include live departures.
 
 Search and directions
+
+Yangon township boundaries adapted from Myanmar administrative level 0-3 boundaries (COD-AB), version 01, Myanmar Information Management Unit (MIMU) via OCHA/HDX https://data.humdata.org/dataset/cod-ab-mmr under CC BY 3.0 IGO https://creativecommons.org/licenses/by/3.0/igo/. Selected Yangon ADM3 features, rounded and encoded coordinates, added search centers and alternate names. Boundaries dated 15 February 2024, approximate. No endorsement implied.
+
+Hotel Sanchaung is a separate directory listing with an approximate pin. Reported coordinates https://myanmar.worldplaces.me/review/95225346-hotel-sanchaung.html and published address https://commerce.gov.mm/sites/default/files/25-11%20Onl.pdf#page=6.
 
 Worldwide search uses Photon by komoot (https://github.com/komoot/photon) with data © OpenStreetMap contributors.
 Walking and fallback routing use OSRM (https://project-osrm.org/) through FOSSGIS (https://routing.openstreetmap.de/about.html).

@@ -1,15 +1,16 @@
 // Relative to this registration, including when hosted under /nearby/.
 const scope = self.registration.scope
 const prefix = 'nearby-shell:' + scope + ':'
-const cacheName = prefix + '2'
+const cacheName = prefix + '3'
 const local = new Set([
   'manifest.webmanifest', 'icons/nearby.svg', 'icons/nearby-192.png',
   'icons/nearby-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
-  'data/yangon.json', 'data/bus-stops.json', 'data/myanmar-towns.json', 'sule.png', 'photos/credits.json',
+  'data/catalog.json', 'sule.png', 'photos/credits.json',
   'photos/strand.jpg', 'photos/ykko.jpg', 'photos/skybar.jpg',
 ])
 // Public map data and the Burmese audio pack. Never cache routes or GPS.
-const onDemand = new Set(['data/roads.json','data/roads-source.json','data/yangon-search.json',
+const onDemand = new Set(['data/yangon.json','data/bus-stops.json','data/myanmar-towns.json',
+  'data/roads.json','data/roads-source.json','data/yangon-search.json',
   'data/yangon-streets.json','data/yangon-transit.json','data/my-guide-v1.mp3'])
 const hashed = /^assets\/[\w.-]+-[\w-]{8,}\.(?:js|css|woff2)$/
 const valid = response => response.status === 200 && !response.redirected &&

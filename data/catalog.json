@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "files": {
+    "bus-stops.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 318327,
+      "count": 1641
+    },
+    "mm-other-0.json": {
+      "dataAsOf": "2026-12-27T21:21:36Z",
+      "bytes": 3200122,
+      "count": 18065
+    },
+    "mm-other-1.json": {
+      "dataAsOf": "2026-12-27T21:21:36Z",
+      "bytes": 3200118,
+      "count": 18417
+    },
+    "mm-other-2.json": {
+      "dataAsOf": "2026-12-27T21:21:36Z",
+      "bytes": 486993,
+      "count": 2911
+    },
+    "mm-roads-0.json": {
+      "dataAsOf": "2026-12-27T21:21:36Z",
+      "bytes": 3037944,
+      "count": 18249
+    },
+    "mm-venues-0.json": {
+      "dataAsOf": "2026-12-27T21:21:36Z",
+      "bytes": 2466258,
+      "count": 15362
+    },
+    "myanmar-towns.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 131204,
+      "count": 562
+    },
+    "roads-source.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 2266,
+      "count": 1
+    },
+    "roads.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 2882912,
+      "count": 23661
+    },
+    "yangon-search.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 2006675,
+      "count": 10948
+    },
+    "yangon-streets.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 1012011,
+      "count": 4064
+    },
+    "yangon-transit.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 411566,
+      "count": 407
+    },
+    "yangon.json": {
+      "dataAsOf": "2026-12-28T09:01:02Z",
+      "bytes": 67856,
+      "count": 461
+    }
+  }
+}
