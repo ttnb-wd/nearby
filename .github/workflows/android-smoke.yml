@@ -34,9 +34,23 @@ jobs:
           sudo setfacl -m u:"$(id -u)":rw /dev/kvm
           image='system-images;android-35;google_apis;x86_64'
           sdkmanager --sdk_root="$ANDROID_HOME" "$image" > /dev/null
-          echo no | avdmanager create avd --force -n nearby -k "$image" -d pixel_5
-          "$ANDROID_HOME/emulator/emulator" -avd nearby -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 > emulator.log 2>&1 &
-          timeout 180 adb wait-for-device
+          export ANDROID_USER_HOME="$RUNNER_TEMP/nearby-sdk"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force -n nearby -k "$image" -d pixel_5 --path "$ANDROID_AVD_HOME/nearby.avd"
+          test -s "$ANDROID_AVD_HOME/nearby.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/nearby.avd" > "$ANDROID_AVD_HOME/nearby.ini"
+          emulator -list-avds | grep -F nearby
+          adb start-server
+          emulator -avd nearby -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -cores 2 -no-metrics > emulator.log 2>&1 &
+          pid=$!
+          for n in {1..30}; do
+            sleep 3
+            kill -0 "$pid" || exit 1
+            if adb get-state 2>/dev/null | grep -q device; then break; fi
+          done
+          timeout 10 adb wait-for-device
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
           adb shell input keyevent 82
           adb install -g test.apk
