@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="NearbyTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">#F5F6FF</item>
+        <item name="colorPrimary">#5C3AD4</item>
+        <item name="colorAccent">#5C3AD4</item>
+        <item name="android:navigationBarColor">#F5F6FF</item>
+        <item name="android:statusBarColor">#F5F6FF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>

@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+// The public CI build never reads a key. A provisioned build is deliberately
+// separate and requires a package + signing-certificate restricted Android key.
+def optIn = providers.gradleProperty("protectedGoogle").orNull == "true"
+def sdkKey = optIn ? providers.environmentVariable("NEARBY_ANDROID_MAPS_KEY").getOrElse("").trim() : ""
+if (optIn && !(sdkKey ==~ /AIza[A-Za-z0-9_-]{35}/)) {
+    throw new GradleException("A restricted Navigation SDK for Android key is required")
+}
+
+android {
+    namespace 'online.nearby.drive'
+    compileSdk 37
+    defaultConfig {
+        applicationId "online.nearby.drive"
+        minSdk 24
+        targetSdk 37
+        versionCode 1
+        versionName "1.0.0"
+        manifestPlaceholders = [navKey: optIn ? sdkKey : 'not-activated']
+        buildConfigField 'boolean', 'GOOGLE_READY', optIn.toString()
+    }
+    buildFeatures { buildConfig = true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+    buildTypes { release { minifyEnabled false } }
+}
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.webkit:webkit:1.16.0'
+    implementation 'com.google.android.libraries.navigation:navigation:8.2.0'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+    testImplementation 'junit:junit:4.13.2'
+}
