@@ -1,0 +1,58 @@
+name: Nearby Android launch test
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Successful main branch Nearby Android run
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  launch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Prepare isolated test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run }}
+        run: |
+          set -eu
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID --jq '[.path,.head_branch,.conclusion]|join(" ")')" = ".github/workflows/nearby-android.yml main success"
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n nearby-unsigned
+          keytool -genkeypair -alias ci -keystore runner.p12 -storepass android -keypass android -dname CN=Emulator -keyalg RSA -validity 2
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks runner.p12 --ks-pass pass:android --out test.apk app-release-unsigned.apk
+      - name: Boot Android and verify Nearby
+        run: |
+          set -eu
+          mkdir -p evidence
+          sudo setfacl -m u:"$(id -u)":rw /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager "$image" > /dev/null
+          echo no | avdmanager create avd --force -n nearby -k "$image" -d pixel_5
+          "$ANDROID_HOME/emulator/emulator" -avd nearby -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 > emulator.log 2>&1 &
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          adb install -g test.apk
+          adb emu geo fix 96.15877 16.77441
+          adb shell am start -W -n online.nearby.drive/.MainActivity
+          for i in 1 2 3 4; do
+            sleep 6
+            adb emu geo fix 96.15877 16.77441
+          done
+          adb exec-out screencap -p > evidence/launch.png
+          adb shell uiautomator dump /sdcard/nearby.xml >/dev/null
+          adb pull /sdcard/nearby.xml evidence/main.xml
+          adb logcat -b crash -d -t 50
+          adb shell pidof online.nearby.drive
+          grep -Eq 'Search places|Saved places|Hotels|Nearby|Explore Yangon' evidence/main.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: launch-check
+          path: evidence/
+          retention-days: 1
