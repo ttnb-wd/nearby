@@ -27,14 +27,14 @@ jobs:
           gradle-version: '9.3.1'
       - name: Test and assemble without Cloud credentials
         working-directory: android
-        run: gradle --no-daemon --console plain :app:testReleaseUnitTest :app:assembleRelease
+        run: gradle --no-daemon --console plain :app:assembleRelease :app:testDebugUnitTest
       - name: Verify APK contents
         working-directory: android
         run: |
           apk=app/build/outputs/apk/release/app-release-unsigned.apk
           test -s "$apk"
           tools="$ANDROID_HOME/build-tools/37.0.0"
-          "$tools/aapt" dump badging "$apk" | head -n 20
+          "$tools/aapt" dump badging "$apk" | sed -n '1,20p'
           "$tools/aapt" dump permissions "$apk" > permissions.txt
           ! grep -q 'android.permission.ACCESS_BACKGROUND_LOCATION' permissions.txt
           "$tools/zipalign" -c -P 16 4 "$apk"
