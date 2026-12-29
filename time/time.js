@@ -1,13 +1,15 @@
-// No external map, incoming pins, stored trips or background queries.
+// Each explicit submit uses the same two endpoints for the map and estimate.
 import {suggestSpelling} from './spelling.js'
+import {directionsFrame} from './directions-frame.js'
 const endpoint = 'https://nearby-routing-ttndwd.vercel.app/api/time'
 const lifetime = 180000
 const byId = id => document.getElementById(id)
 const from = byId('from'), to = byId('to')
-const gps = byId('gps'), manual = byId('manual'), notice = byId('notice')
+const gps = byId('gps'), manual = byId('manual'), notice = byId('origin-notice')
 const gpsNotice = notice.textContent
 const submit = byId('submit'), state = byId('status'), results = byId('results')
 const routes = byId('routes'), checked = byId('checked')
+const routeMap = byId('route-map'), viewport = byId('map-viewport'), resize = byId('resize-map')
 const time = new Intl.DateTimeFormat('en-GB', {
   timeZone:'Asia/Yangon', hour:'2-digit', minute:'2-digit', second:'2-digit'
 })
@@ -22,10 +24,37 @@ const messages = {
 }
 let active, expiry
 
-function clear() {
+function enlargeMap(enlarged) {
+  routeMap.classList.toggle('enlarged',enlarged)
+  resize.setAttribute('aria-expanded',String(enlarged))
+  resize.textContent=enlarged?'Shrink map':'Enlarge map'
+}
+resize.addEventListener('click',()=>{
+  enlargeMap(!routeMap.classList.contains('enlarged'))
+  routeMap.scrollIntoView({block:'start'})
+})
+function showMap(start,end) {
+  const url=directionsFrame(start,end)
+  if(!url)return
+  const frame=document.createElement('iframe')
+  frame.title='Google Maps driving route'
+  frame.allowFullscreen=true
+  frame.referrerPolicy='no-referrer'
+  frame.src=url
+  viewport.replaceChildren(frame)
+  routeMap.hidden=false
+  state.scrollIntoView({block:'start'})
+}
+
+function clear(keepMap=false) {
   active?.abort()
   active = undefined
   clearTimeout(expiry)
+  if(keepMap!==true){
+    viewport.replaceChildren()
+    routeMap.hidden=true
+    enlargeMap(false)
+  }
   routes.replaceChildren()
   results.hidden = true
   checked.textContent = ''
@@ -36,7 +65,7 @@ function clear() {
   state.className = ''
 }
 function error(code) {
-  clear()
+  clear(!routeMap.hidden&&!document.hidden&&['Busy','NoTraffic','Unavailable','Expired'].includes(code))
   state.className = 'error'
   state.textContent = Object.hasOwn(messages,code) ? messages[code] : messages.Unavailable
   state.scrollIntoView({block:'nearest'})
@@ -53,7 +82,7 @@ function changeOrigin(useGPS) {
   manual.setAttribute('aria-pressed',String(!useGPS))
   from.hidden = from.disabled = useGPS
   spelling(from)
-  notice.textContent = useGPS ? gpsNotice : 'နှိပ်ရင် ရိုက်ထည့်ထားတဲ့ စမှတ်နဲ့ ဆုံးမှတ်ကို Vercel မှတစ်ဆင့် Google ဆီ ပို့ပါမယ်။ GPS မလိုပါ။'
+  notice.textContent = useGPS ? gpsNotice : 'ရိုက်ထည့်ထားတဲ့ စမှတ်ကို သုံးပါမယ်။ GPS မလိုပါ။'
   if (!useGPS) from.focus()
 }
 
@@ -133,8 +162,11 @@ function display(data) {
   state.textContent = ''
   results.hidden = false
   expiry = setTimeout(()=>error('Expired'),lifetime-Math.max(0,age))
-  results.focus({preventScroll:true})
-  results.scrollIntoView({block:'start'})
+  if(!document.fullscreenElement&&!routeMap.contains(document.activeElement)){
+    results.focus({preventScroll:true})
+    const first=routeMap.hidden?results:routeMap
+    first.scrollIntoView({block:'start'})
+  }
 }
 
 async function check(event) {
@@ -159,6 +191,7 @@ async function check(event) {
     const origin = start || await locationNow(job.signal)
     if (job!==active || document.hidden) return
     state.textContent = 'ယာဉ်ကြောအခြေအနေနဲ့ ခရီးချိန် တွက်နေပါတယ်…'
+    showMap(origin,end)
     deadline = setTimeout(()=>job.abort(),18000)
     const response = await fetch(endpoint,{
       method:'POST',headers:{'Content-Type':'application/json'},

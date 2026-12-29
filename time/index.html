@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f1edff">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://nearby-routing-ttndwd.vercel.app; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; frame-src https://www.google.com; connect-src https://nearby-routing-ttndwd.vercel.app; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Drive time · Nearby</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./time.css">
@@ -52,10 +52,18 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
         <span>Check drive time</span>
       </button>
-      <p id="notice" lang="my">နှိပ်မှ GPS တောင်းပြီး လက်ရှိတည်နေရာနဲ့ ခရီးဆုံးကို Vercel မှတစ်ဆင့် Google ဆီ ပို့ပါမယ်။</p>
+      <p id="notice" lang="my"><span id="origin-notice">နှိပ်မှ GPS တောင်းပြီး လက်ရှိတည်နေရာကို စမှတ်အဖြစ် သုံးပါမယ်။</span> နှိပ်လိုက်ရင် ခရီးချိန်တွက်ဖို့ စမှတ်နဲ့ ဆုံးမှတ်ကို Vercel မှတစ်ဆင့် Google ဆီ ပို့ဖို့နဲ့ မြေပုံပြဖို့ ဘရောက်ဇာကနေ Google Maps ဆီ တိုက်ရိုက်ပို့ဖို့ သဘောတူတာ ဖြစ်ပါတယ်။</p>
       <noscript>Enable JavaScript to check drive time.</noscript>
     </form>
     <p id="status" role="status" aria-live="polite" lang="my"></p>
+    <section id="route-map" aria-label="Driving route" hidden>
+      <div class="source">
+        <span class="attribution" translate="no">Google Maps</span>
+        <button type="button" id="resize-map" aria-controls="map-viewport" aria-expanded="false">Enlarge map</button>
+      </div>
+      <div id="map-viewport"></div>
+      <p class="caption" lang="my">မြေပုံပေါ်က လမ်းကိုသွားရင် အဲဒီလမ်းလိုင်းပေါ်က မိနစ်ကို ကြည့်ပါ။ အောက်ကစာရင်းနဲ့ လမ်းရွေးပုံ ကွာနိုင်ပါတယ်။</p>
+    </section>
     <section id="results" tabindex="-1" aria-label="Google Maps driving estimates" hidden>
       <div class="source"><span class="attribution" translate="no">Google Maps</span><time id="checked"></time></div>
       <div id="routes"></div>
@@ -68,8 +76,8 @@
         <h2>Terms of use</h2>
         <p>Use Nearby Drive time for personal trip planning. Estimates may differ from your actual trip. Follow local road signs. These terms include the <a rel="noreferrer" target="_blank" href="https://policies.google.com/terms">Google Terms of Service</a> and the <a rel="noreferrer" target="_blank" href="https://www.google.com/help/terms_maps/">Google Maps additional terms</a>.</p>
         <h2>Privacy policy</h2>
-        <p lang="my">ခရီးချိန်ရှာတဲ့အခါ စမှတ်နဲ့ ဆုံးမှတ်ကိုသာ ပို့ပါတယ်။ ကိုယ်တိုင် စမှတ်ရိုက်ထည့်ရင် GPS မလိုပါ။ Nearby က ဒီခရီးစဉ်တွေကို မှတ်တမ်းမသိမ်းပါ။ ဝန်ဆောင်မှုပေးသူတွေက နည်းပညာဆိုင်ရာ မှတ်တမ်းတွေ သိမ်းထားနိုင်ပါတယ်။</p>
-        <p>Submitting sends your two locations through Vercel to Google Apps Script and Google Maps. Choosing My location uses a fresh device position when you submit. Nearby stores no trip history here. Providers may retain service logs, including IP addresses. This policy incorporates the <a rel="noreferrer" target="_blank" href="https://policies.google.com/privacy">Google Privacy Policy</a>. See also <a rel="noreferrer" target="_blank" href="https://vercel.com/legal/privacy-policy">Vercel’s Privacy Policy</a>.</p>
+        <p lang="my">ကိုယ်တိုင် စမှတ်ရိုက်ထည့်ရင် GPS မလိုပါ။ မြေပုံပြဖို့ သင့်ဘရောက်ဇာက စမှတ်နဲ့ ဆုံးမှတ်ကို Google Maps ဆီ တိုက်ရိုက် ပို့ပါတယ်။ Google က ကွတ်ကီးတွေကို အသုံးပြုနိုင်ပါတယ်။ Nearby က ခရီးစဉ်တွေကို မှတ်တမ်းမသိမ်းပါ။ ဝန်ဆောင်မှုပေးသူတွေက နည်းပညာဆိုင်ရာ မှတ်တမ်းတွေ သိမ်းထားနိုင်ပါတယ်။</p>
+        <p>Submitting sends both locations through Vercel to Google Apps Script for a driving estimate and directly from your browser to Google Maps for the embedded route. Google may use cookies. Choosing My location uses a fresh device position when you submit. Nearby stores no trip history here. Providers may retain service logs, including IP addresses. This policy incorporates the <a rel="noreferrer" target="_blank" href="https://policies.google.com/privacy">Google Privacy Policy</a>. See also <a rel="noreferrer" target="_blank" href="https://vercel.com/legal/privacy-policy">Vercel’s Privacy Policy</a>.</p>
       </details>
     </footer>
   </main>
