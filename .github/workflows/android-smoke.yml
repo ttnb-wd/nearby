@@ -29,9 +29,11 @@ jobs:
         run: |
           set -eu
           mkdir -p evidence
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          trap 'if [ -f emulator.log ]; then tail -n 18 emulator.log; fi' EXIT
           sudo setfacl -m u:"$(id -u)":rw /dev/kvm
           image='system-images;android-35;google_apis;x86_64'
-          sdkmanager "$image" > /dev/null
+          sdkmanager --sdk_root="$ANDROID_HOME" "$image" > /dev/null
           echo no | avdmanager create avd --force -n nearby -k "$image" -d pixel_5
           "$ANDROID_HOME/emulator/emulator" -avd nearby -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 > emulator.log 2>&1 &
           timeout 180 adb wait-for-device
