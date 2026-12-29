@@ -30,6 +30,10 @@ function instruction(step) {
   if (type === 'exit roundabout' || type === 'exit rotary') {
     return { direction:'roundabout', label:(type === 'exit rotary' ? 'Exit the traffic circle' : 'Exit the roundabout') + onto }
   }
+  // Non-turn notifications may omit the modifier. The proxy represents an
+  // omitted string by ''. A fork or actual turn still needs a direction.
+  if((modifier==null||modifier==='')&&['notification','new name','continue'].includes(type))
+    return {direction:'straight',label:'Continue'+on}
   if (!text(type) || !turns.has(modifier)) return null
   const direction = modifier.replace('sharp ', '').replace(' ', '-')
   const side = modifier.split(' ').at(-1)

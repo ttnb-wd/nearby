@@ -48,7 +48,7 @@ export function fromTiles(features, center, maxDistance=Infinity) {
     const pos = {lon,lat}
     if (!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lon)>180||Math.abs(lat)>85.051129)continue
     if (Number.isFinite(maxDistance)&&distance(pos,center)>maxDistance) continue
-    const id = 'map/' + [category,name,lon.toFixed(5),lat.toFixed(5)].join('/')
+    const id = 'map/' + [category==='place'?'place/'+kind:category,name,lon.toFixed(5),lat.toFixed(5)].join('/')
     const typeLabel=category==='place'?placeType(kind):undefined
     byId.set(id,{id,category,name,lon,lat,typeLabel,nameLocal:p.name !== name ? p.name : undefined,
       ...(p.class==='shop'?{shop:kind}:{})})
@@ -62,6 +62,19 @@ export function placeType(kind) {
 }
 
 export const normalName=s=>text(s||'').replace(/^the\s+/,'').replace(/[^\p{L}\p{M}\p{N}]/gu,'')
+
+// A map's generic "place" bucket includes independent facilities, e.g. an
+// ATM and a bank with the same name. Never infer the type from the name.
+const knownKinds=new Map()
+export function venueKind(p){
+  if(p.category!=='place')return p.category
+  const label=p.typeLabel||p.kind||'place'
+  if(knownKinds.has(label))return knownKinds.get(label)
+  const type=normalName(String(label))
+  const kind=type==='fastfood'||type==='fastfoodrestaurant'?'restaurant':type.replace(/store$/,'shop')
+  if(knownKinds.size<1024)knownKinds.set(label,kind)
+  return kind
+}
 
 const datedSources=new WeakMap()
 export function combineExtracts(...sources){
@@ -108,7 +121,7 @@ function nearbyIndex(local) {
   if(indexes.has(local))return indexes.get(local)
   const index=new Map()
   for (const p of local) {
-    const k=key(p.category,cell(p.lon),cell(p.lat))
+    const k=key(venueKind(p),cell(p.lon),cell(p.lat))
     if(!index.has(k))index.set(k,[])
     index.get(k).push(p)
   }
@@ -122,9 +135,9 @@ export function mergePlaces(tiles,local) {
   const seen=new Set()
   const merged=tiles.map(p=>{
     let match,limit=p.category==='bus_stop'?5:50,duplicate=false
-    const x=cell(p.lon),y=cell(p.lat)
+    const x=cell(p.lon),y=cell(p.lat),kind=venueKind(p)
     for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++){
-      for(const item of index.get(key(p.category,i,j))||[]){
+      for(const item of index.get(key(kind,i,j))||[]){
         const gap=distance(p,item)
         if(gap>=limit)continue
         const sameName=normalName(item.name)===normalName(p.name)||
