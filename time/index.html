@@ -9,7 +9,7 @@
   <title>Drive time · Nearby</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./time.css">
-  <script defer src="./time.js"></script>
+  <script type="module" src="./time.js"></script>
 </head>
 <body>
   <main>
@@ -39,10 +39,12 @@
             </div>
           </div>
           <input id="from" aria-label="Starting address or coordinates" dir="auto" maxlength="160" autocapitalize="words" spellcheck="false" placeholder="Sule Pagoda, Yangon" enterkeyhint="next" hidden disabled>
+          <button type="button" class="spelling" id="from-spelling" hidden></button>
         </div>
         <div class="end">
           <label for="to">To</label>
           <input id="to" dir="auto" maxlength="160" autocapitalize="words" spellcheck="false" placeholder="19th Street, Yangon" enterkeyhint="search" aria-describedby="hint" required>
+          <button type="button" class="spelling" id="to-spelling" hidden></button>
         </div>
       </div>
       <p id="hint" lang="my">မြို့အမည်ပါ ထည့်ရေးပါ။ လတ္တီတွဒ်၊ လောင်ဂျီတွဒ် ဂဏန်းနှစ်ခုလည်း ရပါတယ်။</p>

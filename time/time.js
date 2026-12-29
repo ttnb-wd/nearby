@@ -1,4 +1,5 @@
 // No external map, incoming pins, stored trips or background queries.
+import {suggestSpelling} from './spelling.js'
 const endpoint = 'https://nearby-routing-ttndwd.vercel.app/api/time'
 const lifetime = 180000
 const byId = id => document.getElementById(id)
@@ -12,7 +13,7 @@ const time = new Intl.DateTimeFormat('en-GB', {
 })
 const messages = {
   Invalid:'စမှတ်နဲ့ ဆုံးမှတ်ကို ပြန်စစ်ပါ။ မြို့အမည်ပါ ထည့်ပေးပါ။',
-  Location:'နေရာ သို့မဟုတ် ကားလမ်း မတွေ့ပါ။ မြို့အမည်နဲ့ နိုင်ငံပါ ထည့်ရှာပါ။',
+  Location:'နေရာ သို့မဟုတ် ကားလမ်းကို အတည်မပြုနိုင်ပါ။ နေရာနဲ့ မြို့အမည်ကို အင်္ဂလိပ်လို ရိုက်ပါ သို့မဟုတ် လတ္တီတွဒ်၊ လောင်ဂျီတွဒ် ထည့်ပါ။',
   NoTraffic:'ဒီခရီးအတွက် ယာဉ်ကြောပါဝင်တဲ့ ကြာချိန် မရသေးပါ။',
   Unavailable:'ခရီးချိန် မရသေးပါ။ အင်တာနက် စစ်ပြီး ပြန်စမ်းပါ။',
   Busy:'တောင်းဆိုမှု များနေပါတယ်။ ခဏကြာမှ ပြန်စမ်းပါ။',
@@ -40,11 +41,18 @@ function error(code) {
   state.textContent = Object.hasOwn(messages,code) ? messages[code] : messages.Unavailable
   state.scrollIntoView({block:'nearest'})
 }
+function spelling(input){
+  const button=byId(input.id+'-spelling')
+  const replacement=input.disabled?'':suggestSpelling(input.value)
+  button.hidden=!replacement
+  button.textContent=replacement?'Use  ·  '+replacement:''
+}
 function changeOrigin(useGPS) {
   clear()
   gps.setAttribute('aria-pressed',String(useGPS))
   manual.setAttribute('aria-pressed',String(!useGPS))
   from.hidden = from.disabled = useGPS
+  spelling(from)
   notice.textContent = useGPS ? gpsNotice : 'နှိပ်ရင် ရိုက်ထည့်ထားတဲ့ စမှတ်နဲ့ ဆုံးမှတ်ကို Vercel မှတစ်ဆင့် Google ဆီ ပို့ပါမယ်။ GPS မလိုပါ။'
   if (!useGPS) from.focus()
 }
@@ -175,12 +183,22 @@ async function check(event) {
 
 gps.addEventListener('click',()=>changeOrigin(true))
 manual.addEventListener('click',()=>changeOrigin(false))
-from.addEventListener('input',clear)
-to.addEventListener('input',clear)
+for(const input of [from,to]){
+  input.addEventListener('input',()=>{clear();spelling(input)})
+  byId(input.id+'-spelling').addEventListener('click',()=>{
+    const text=suggestSpelling(input.value)
+    if(!text||input.disabled)return
+    clear()
+    input.value=text
+    spelling(input)
+    if(input===from&&!to.value)to.focus()
+    else submit.focus({preventScroll:true})
+  })
+}
 const form = document.querySelector('form')
 form.addEventListener('submit',check)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()})
-window.addEventListener('pagehide',()=>{clear();form.reset()})
+window.addEventListener('pagehide',()=>{form.reset();changeOrigin(true);spelling(to)})
 byId('back').addEventListener('click',event=>{
   clear()
   if (document.referrer && new URL(document.referrer).origin===location.origin && history.length>1) {

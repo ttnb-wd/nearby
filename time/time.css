@@ -36,6 +36,7 @@ form,#results{border-radius:26px;padding:20px;background:var(--paper);border:1px
 .choice [aria-pressed=true]{background:#fff;color:var(--violet);box-shadow:0 2px 5px #4132762b}
 input{display:block;width:100%;min-height:49px;padding:8px 12px;line-height:1.75;font-size:16px;border:1px solid #e2dff6;border-radius:15px;background:#f6f5ff;box-shadow:inset 0 2px 4px #43457d0b;margin-top:8px}
 input::placeholder{color:#6a6b90;font-weight:500}
+.spelling{margin-top:7px;text-align:left;justify-content:start;min-height:44px;border-radius:14px;background:#e6f9f5;color:#08665a;padding:8px 12px;overflow-wrap:anywhere;font-size:13px;line-height:1.7}
 [hidden]{display:none!important}
 #hint,#notice,footer p,.caption{font-size:12px}
 #hint{margin:9px 0 14px 25px}
