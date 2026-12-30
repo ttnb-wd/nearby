@@ -1,8 +1,8 @@
 {
   "source": "OpenStreetMap via a scheduled Overpass API export",
   "endpoint": "https://overpass-api.de/api/interpreter",
-  "retrievedAt": "2026-12-28T14:56:39Z",
-  "dataAsOf": "2026-12-28T14:55:21Z",
+  "retrievedAt": "2026-12-30T09:49:50Z",
+  "dataAsOf": "2026-12-30T09:48:51Z",
   "attribution": "© OpenStreetMap contributors",
   "attributionUrl": "https://www.openstreetmap.org/copyright",
   "license": "ODbL 1.0",
@@ -33,8 +33,8 @@
     "Some turn restrictions are outside the extract, disconnected, ambiguous or on excluded roads. Verify actual road signs, crossings and access."
   ],
   "counts": {
-    "ways": 23661,
-    "segments": 92872,
+    "ways": 23664,
+    "segments": 92895,
     "turnRules": 1723,
     "includedOsmRestrictions": 1725,
     "sourceOsmRestrictions": 1933
