@@ -1,8 +1,8 @@
 {
   "source": "OpenStreetMap via a scheduled Overpass API export",
   "endpoint": "https://overpass-api.de/api/interpreter",
-  "retrievedAt": "2027-01-01T10:09:59Z",
-  "dataAsOf": "2027-01-01T10:08:35Z",
+  "retrievedAt": "2027-01-02T09:33:33Z",
+  "dataAsOf": "2027-01-02T09:32:06Z",
   "attribution": "© OpenStreetMap contributors",
   "attributionUrl": "https://www.openstreetmap.org/copyright",
   "license": "ODbL 1.0",
